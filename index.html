@@ -15,7 +15,7 @@
     <a class="brand" href="#" aria-label="Afrikaanse Leermeester tuis"><span class="brand-mark">A</span><span><strong>Afrikaanse</strong><small>LEERMEESTER</small></span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Maak navigasie oop" aria-expanded="false">☰</button>
     <nav id="mainNav" aria-label="Hoofnavigasie">
-      <a href="#leerpad">Leerpad</a><a href="#lesse">Lesse</a><a href="#vordering">My vordering</a>
+      <a href="#leerpad">Leerpad</a><a href="#program">Graadprogram</a><a href="#lesse">Lesse</a><a href="#vordering">My vordering</a>
     </nav>
   </header>
   <main>
@@ -38,6 +38,17 @@
         <article class="path-card"><span class="step">05</span><span class="path-icon">💬</span><h3>Sinne & begrip</h3><p>Lees sinne en wys dat jy dit verstaan.</p><span class="level">VLAK 5</span></article>
         <article class="path-card"><span class="step">06</span><span class="path-icon">🌟</span><h3>Vlotlees & stories</h3><p>Lees akkuraat, vlot en met selfvertroue.</p><span class="level">VLAK 6</span></article>
       </div>
+    </section>
+    <section class="section curriculum-section" id="program">
+      <div class="section-heading"><div><p class="eyebrow">GRAAD R TOT GRAAD 3</p><h2>Die volledige leerprogram</h2></div><p class="muted">Kies ’n graad om die ontwikkelingsdoelwitte, kwartaal-fokus en kernvaardighede te sien.</p></div>
+      <div class="grade-tabs" id="gradeTabs" role="group" aria-label="Kies graad">
+        <button type="button" data-grade="R" aria-pressed="true">Graad R</button>
+        <button type="button" data-grade="1" aria-pressed="false">Graad 1</button>
+        <button type="button" data-grade="2" aria-pressed="false">Graad 2</button>
+        <button type="button" data-grade="3" aria-pressed="false">Graad 3</button>
+      </div>
+      <div id="gradeContent" aria-live="polite"></div>
+      <p class="curriculum-note">Onderwysersnota: Gebruik hierdie vaardigheidsprogressie saam met die jongste DBE CAPS/ATP vir die betrokke graad en kwartaal. Pas tempo aan volgens elke leerder se diagnostiese assessering.</p>
     </section>
     <section class="lesson-section" id="lesse">
       <div class="lesson-wrap">
@@ -63,6 +74,7 @@
     </section>
   </main>
   <footer><a class="brand footer-brand" href="#"><span class="brand-mark">A</span><span><strong>Afrikaanse</strong><small>LEERMEESTER</small></span></a><p>Lees met begrip. Leer met selfvertroue.</p><small>© 2026 Afrikaanse Leermeester</small></footer>
+  <script src="curriculum.js"></script>
   <script src="app.js"></script>
   <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script>
 </body>
