@@ -67,6 +67,29 @@ const outputDir = "audio/adri";
 fs.mkdirSync(outputDir, { recursive: true });
 const manifest = {};
 const endpoint = "https://" + region + ".tts.speech.microsoft.com/cognitiveservices/v1";
+
+async function synthesize(ssml, attempts = 4) {
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      return await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Ocp-Apim-Subscription-Key": key,
+          "Content-Type": "application/ssml+xml",
+          "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
+          "User-Agent": "Afrikaanse-Leermeester"
+        },
+        body: ssml
+      });
+    } catch (error) {
+      if (attempt === attempts) throw error;
+      const delay = 500 * 2 ** (attempt - 1);
+      console.warn("Azure connection reset; retrying in " + delay + "ms.");
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
+}
+
 let count = 0;
 for (const [phrase, customBody] of phrases) {
   const cacheKey = customBody ? phrase + "\n" + customBody : phrase;
@@ -75,16 +98,7 @@ for (const [phrase, customBody] of phrases) {
   if (!fs.existsSync(target)) {
     const body = customBody || escapeXml(phrase);
     const ssml = '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="af-ZA"><voice name="af-ZA-AdriNeural">' + body + '</voice></speak>';
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Ocp-Apim-Subscription-Key": key,
-        "Content-Type": "application/ssml+xml",
-        "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
-        "User-Agent": "Afrikaanse-Leermeester"
-      },
-      body: ssml
-    });
+    const response = await synthesize(ssml);
     if (!response.ok) throw new Error("Azure TTS failed (" + response.status + ") for: " + phrase);
     fs.writeFileSync(target, Buffer.from(await response.arrayBuffer()));
     await new Promise(resolve => setTimeout(resolve, 100));
