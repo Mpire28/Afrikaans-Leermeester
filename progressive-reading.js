@@ -132,4 +132,148 @@ const PROGRESSIVE_READING_LESSONS = [
     ]
   }
 ];
+PROGRESSIVE_READING_LESSONS.push(
+  ,
+  {
+    id:"dubbelklanke-aa-ee",grade:"Graad 2",group:"Afrikaanse klankpatrone",stage:"Dubbelvokale",
+    title:"Lees met aa en ee",symbol:"🔤",
+    intro:"Twee dieselfde vokale kan saam een lang vokaalklank aandui. Lees die hele woord en luister na die lang klank.",
+    questions:[
+      {prompt:"Watter woord het die lang aa-klank?",options:["maan","man","min"],answer:"maan",explain:"Maan word met aa geskryf."},
+      {prompt:"Kies die woord met ee.",options:["been","ben","bin"],answer:"been",explain:"Been het die dubbelvokaal ee."},
+      {prompt:"Watter woord pas by die patroon aa?",options:["skaap","skep","skip"],answer:"skaap",explain:"Skaap bevat die lang aa-klank."}
+    ]
+  },
+  {
+    id:"dubbelklanke-oo-uu",grade:"Graad 2",group:"Afrikaanse klankpatrone",stage:"Dubbelvokale",
+    title:"Lees met oo en uu",symbol:"🔡",
+    intro:"Oefen die lang oo- en uu-klanke. Kyk mooi na die twee vokale in elke woord.",
+    questions:[
+      {prompt:"Watter woord het oo?",options:["boom","bom","bum"],answer:"boom",explain:"Boom word met oo geskryf."},
+      {prompt:"Kies die woord met uu.",options:["muur","mur","maar"],answer:"muur",explain:"Muur bevat die lang uu-klank."},
+      {prompt:"Watter woord het dieselfde dubbelvokaal as boot?",options:["rook","rot","raat"],answer:"rook",explain:"Boot en rook bevat albei oo."}
+    ]
+  },
+  {
+    id:"tweeklanke-ie-oe",grade:"Graad 2",group:"Afrikaanse klankpatrone",stage:"Algemene dubbelklanke",
+    title:"Oefen ie en oe",symbol:"👂",
+    intro:"Die letterpare ie en oe verteenwoordig bekende Afrikaanse klanke. Lees hulle as deel van die woord.",
+    questions:[
+      {prompt:"Watter woord bevat ie?",options:["fiets","fees","voet"],answer:"fiets",explain:"Fiets bevat ie."},
+      {prompt:"Watter woord bevat oe?",options:["boek","bek","bak"],answer:"boek",explain:"Boek bevat oe."},
+      {prompt:"Kies die woord met dieselfde klankpatroon as koek.",options:["soet","sit","saad"],answer:"soet",explain:"Koek en soet bevat albei oe."}
+    ]
+  },
+  {
+    id:"tweeklanke-eu-ui-ou-ei",grade:"Graad 2",group:"Afrikaanse klankpatrone",stage:"Tweeklanke",
+    title:"Ontdek eu, ui, ou en ei",symbol:"🧩",
+    intro:"Hierdie klankpatrone kom dikwels in Afrikaanse woorde voor. Kyk na die letters en sê die woord.",
+    questions:[
+      {prompt:"Watter woord bevat eu?",options:["deur","duif","daar"],answer:"deur",explain:"Deur bevat eu."},
+      {prompt:"Kies die woord met ui.",options:["huis","hond","hand"],answer:"huis",explain:"Huis bevat ui."},
+      {prompt:"Watter woord bevat ou?",options:["koud","kind","keel"],answer:"koud",explain:"Koud bevat ou."}
+    ]
+  },
+  {
+    id:"begin-konsonantgroepe",grade:"Graad 2",group:"Konsonantgroepe",stage:"Beginklanke",
+    title:"Lees woorde met bl-, br-, kl- en kr-",symbol:"🔠",
+    intro:"In 'n konsonantgroep hoor jy elke konsonantklank. Hou die klanke naby mekaar wanneer jy die woord lees.",
+    questions:[
+      {prompt:"Watter woord begin met bl-?",options:["blom","bril","klip"],answer:"blom",explain:"Blom begin met b en l."},
+      {prompt:"Kies die woord wat met kr- begin.",options:["krans","klank","brand"],answer:"krans",explain:"Krans begin met k en r."},
+      {prompt:"Watter woord begin met br-?",options:["broek","blou","krap"],answer:"broek",explain:"Broek begin met br-."}
+    ]
+  },
+  {
+    id:"eind-konsonantgroepe",grade:"Graad 2",group:"Konsonantgroepe",stage:"Eindklanke",
+    title:"Lees woorde met -nd, -rt en -lk",symbol:"🔡",
+    intro:"Lees tot aan die einde van die woord. Moenie die laaste konsonante weglaat nie.",
+    questions:[
+      {prompt:"Watter woord eindig met -nd?",options:["grond","groot","gras"],answer:"grond",explain:"Grond eindig met nd."},
+      {prompt:"Kies die woord wat met -rt eindig.",options:["kaart","kaas","kalm"],answer:"kaart",explain:"Kaart eindig met rt."},
+      {prompt:"Watter woord eindig met -lk?",options:["melk","mes","met"],answer:"melk",explain:"Melk eindig met lk."}
+    ]
+  },
+  {
+    id:"oop-geslote-lettergrepe",grade:"Graad 2–3",group:"Lettergrepe en spelling",stage:"Oop en geslote lettergrepe",
+    title:"Oop en geslote lettergrepe",symbol:"👏",
+    intro:"'n Oop lettergreep eindig op 'n vokaal. 'n Geslote lettergreep eindig op 'n konsonant. Luister en kyk waar die lettergreep eindig.",
+    questions:[
+      {prompt:"Watter eerste lettergreep is oop in ta-fel?",options:["ta","fel","albei"],answer:"ta",explain:"Ta eindig op die vokaal a."},
+      {prompt:"Watter lettergreep is geslote in ap-pel?",options:["ap","pe","albei"],answer:"ap",explain:"Ap eindig op die konsonant p."},
+      {prompt:"Hoe verdeel ons venster?",options:["ven-ster","ve-nster","vens-ter"],answer:"ven-ster",explain:"Ven-ster is die korrekte verdeling."}
+    ]
+  },
+  {
+    id:"lang-kort-vokaal-spelling",grade:"Graad 2–3",group:"Lettergrepe en spelling",stage:"Lang en kort vokale",
+    title:"Spel lang en kort vokale",symbol:"✏️",
+    intro:"In baie Afrikaanse woorde word 'n lang vokaal in 'n geslote lettergreep met 'n dubbelvokaal geskryf, soos maan. Let op die woord se lettergreep en spelling.",
+    questions:[
+      {prompt:"Watter spelling is korrek?",options:["maan","man","maaan"],answer:"maan",explain:"Maan word met aa geskryf."},
+      {prompt:"Kies die korrekte spelling van die woord met 'n lang ee-klank.",options:["been","ben","beeen"],answer:"been",explain:"Been word met ee geskryf."},
+      {prompt:"Watter woord het 'n kort a-klank?",options:["kat","kaat","kaart"],answer:"kat",explain:"Kat het 'n kort a-klank."}
+    ]
+  },
+  {
+    id:"meervoude",grade:"Graad 2",group:"Woordbou en spelling",stage:"Meervoude",
+    title:"Maak woorde meervoud",symbol:"👥",
+    intro:"Meervoude wys dat daar meer as een is. Sommige woorde kry -e of -s; ander verander volgens 'n spellingpatroon.",
+    questions:[
+      {prompt:"Wat is die meervoud van boek?",options:["boeke","boeks","boekes"],answer:"boeke",explain:"Boek kry -e: boeke."},
+      {prompt:"Wat is die meervoud van tafel?",options:["tafels","tafele","tafelte"],answer:"tafels",explain:"Tafel kry -s: tafels."},
+      {prompt:"Kies die korrekte meervoud van kind.",options:["kinders","kinde","kinds"],answer:"kinders",explain:"Kind se meervoud is kinders."}
+    ]
+  },
+  {
+    id:"verkleinwoorde",grade:"Graad 2–3",group:"Woordbou en spelling",stage:"Verkleinwoorde",
+    title:"Maak verkleinwoorde",symbol:"🐣",
+    intro:"'n Verkleinwoord dui dikwels iets kleins aan. Afrikaanse verkleinwoorde kan -jie, -tjie, -pie of -kie kry.",
+    questions:[
+      {prompt:"Wat is die verkleinwoord van kat?",options:["katjie","katkie","katte"],answer:"katjie",explain:"Kat se verkleinwoord is katjie."},
+      {prompt:"Kies die verkleinwoord van boom.",options:["boompie","boomjie","boomtjie"],answer:"boompie",explain:"Boom se verkleinwoord is boompie."},
+      {prompt:"Wat is die verkleinwoord van ring?",options:["ringetjie","ringjie","ringpie"],answer:"ringetjie",explain:"Ring se verkleinwoord is ringetjie."}
+    ]
+  },
+  {
+    id:"voor-agtervoegsels",grade:"Graad 3",group:"Woordbou en spelling",stage:"Voor- en agtervoegsels",
+    title:"Bou woorde met voor- en agtervoegsels",symbol:"🧱",
+    intro:"'n Voorvoegsel kom vooraan 'n woord; 'n agtervoegsel kom agteraan. Dit kan die betekenis of woordsoort verander.",
+    questions:[
+      {prompt:"Watter deel is die voorvoegsel in onvriendelik?",options:["on-","vriend","-lik"],answer:"on-",explain:"On- staan voor die basiswoord vriendelik."},
+      {prompt:"Watter woord kry die agtervoegsel -loos?",options:["kleurloos","voorlees","herdoen"],answer:"kleurloos",explain:"-loos kom agter kleur en vorm kleurloos."},
+      {prompt:"Wat beteken her- in herlees?",options:["weer","nie","klein"],answer:"weer",explain:"Herlees beteken om weer te lees."}
+    ]
+  },
+  {
+    id:"leestekens",grade:"Graad 2–3",group:"Sinne en leestekens",stage:"Punktuasie",
+    title:"Gebruik hoofletters en leestekens",symbol:"❗",
+    intro:"Begin 'n sin met 'n hoofletter. Gebruik 'n punt vir 'n stelling, 'n vraagteken vir 'n vraag en 'n uitroepteken vir sterk gevoel of 'n uitroep.",
+    questions:[
+      {prompt:"Watter sin is korrek?",options:["Die hond blaf.","die hond blaf","Die hond blaf"],answer:"Die hond blaf.",explain:"Die sin begin met 'n hoofletter en eindig met 'n punt."},
+      {prompt:"Watter leesteken hoort aan die einde: Waar is my boek",options:["?","!",","],answer:"?",explain:"'n Direkte vraag eindig met 'n vraagteken."},
+      {prompt:"Watter sin wys 'n uitroep?",options:["Pasop!","Ek lees.","Waar is jy?"],answer:"Pasop!",explain:"Pasop! is 'n waarskuwing en gebruik 'n uitroepteken."}
+    ]
+  },
+  {
+    id:"leesstorie-graad1",grade:"Graad 1–2",group:"Vlotlees en stories",stage:"Kort gedekodeerde storie",
+    title:"Leesstorie: Ben en die bal",symbol:"📖",
+    intro:"Lees die kort storie stadig. Lees dit weer en probeer om die woorde gladder saam te voeg. Beantwoord dan die vrae.",
+    questions:[
+      {prompt:"Lees: Ben het 'n bal. Ben skop die bal. Waarmee speel Ben?",options:["'n bal","'n boek","'n kar"],answer:"'n bal",explain:"Die storie sê Ben het 'n bal."},
+      {prompt:"Wat doen Ben met die bal?",options:["Hy skop dit.","Hy eet dit.","Hy verf dit."],answer:"Hy skop dit.",explain:"Ben skop die bal."},
+      {prompt:"Watter woord in die storie is 'n naam?",options:["Ben","bal","skop"],answer:"Ben",explain:"Ben is die naam van die karakter en begin met 'n hoofletter."}
+    ]
+  },
+  {
+    id:"leesstorie-graad2",grade:"Graad 2–3",group:"Vlotlees en stories",stage:"Leesbegrip",
+    title:"Leesstorie: Die verlore hond",symbol:"🐕",
+    intro:"Lees die storie en let op die volgorde van gebeure. Gebruik die leidrade om die vrae te beantwoord.",
+    questions:[
+      {prompt:"Lia sien 'n hond alleen by die hek. Wat het Lia eerste gesien?",options:["'n hond","'n kat","'n voël"],answer:"'n hond",explain:"Die eerste sin vertel dat Lia 'n hond sien."},
+      {prompt:"Die hond se naamplaatjie wys 'Buks'. Wat kan Lia daaruit aflei?",options:["Die hond se naam is Buks.","Die hond is honger.","Die hond woon in 'n winkel."],answer:"Die hond se naam is Buks.",explain:"Die naamplaatjie gee die hond se naam."},
+      {prompt:"Lia bel die nommer op die plaatjie. Wat gebeur waarskynlik volgende?",options:["Die eienaar kan die hond kom haal.","Die hond leer lees.","Die hek verdwyn."],answer:"Die eienaar kan die hond kom haal.",explain:"Die telefoonnommer help Lia om die eienaar te kontak."}
+    ]
+  }
+
+);
 window.AFRIKAANS_LESSONS = [...window.AFRIKAANS_LESSONS, ...PROGRESSIVE_READING_LESSONS];
