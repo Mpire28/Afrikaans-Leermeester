@@ -60,7 +60,7 @@ async function speak(text){
       adriAudio.play().catch(reject);
     });
   }catch(error){
-    if(feedback)feedback.textContent='Adri se Afrikaanse stem word nog opgestel. Probeer weer sodra die stemopnames gepubliseer is.';
+    if(feedback)feedback.textContent='Die Afrikaanse opname kon nie speel nie. Kontroleer jou internetverbinding en probeer weer.';
     console.warn('Adri voice:',error);
   }
 }
