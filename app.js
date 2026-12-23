@@ -25,10 +25,13 @@ function updateProgress(){
 }
 function renderLibrary(){
   if(!library)return;
-  library.innerHTML=window.AFRIKAANS_LESSONS.map((lesson,index)=>{
+  let lastGroup='';
+  library.innerHTML=window.AFRIKAANS_LESSONS.map(lesson=>{
     const done=progress.completed.includes(lesson.id);
-    return `<button class="lesson-tile ${done?'done':''}" type="button" data-lesson="${lesson.id}">
-      <span class="tile-symbol">${lesson.symbol}</span><span class="tile-copy"><small>${lesson.grade} · ${lesson.stage}</small><strong>${lesson.title}</strong><em>${done?'Les voltooi ✓':'3 kort vrae'}</em></span><span class="tile-arrow">→</span>
+    const heading=lesson.group!==lastGroup?'<h3 class="lesson-group-heading">'+lesson.group+'</h3>':'';
+    lastGroup=lesson.group;
+    return heading+`<button class="lesson-tile ${done?'done':''}" type="button" data-lesson="${lesson.id}">
+      <span class="tile-symbol">${lesson.symbol}</span><span class="tile-copy"><small>${lesson.grade} · ${lesson.stage}</small><strong>${lesson.title}</strong><em>${done?'Les voltooi ✓':lesson.questions.length+' oefenvrae'}</em></span><span class="tile-arrow">→</span>
     </button>`;
   }).join('');
 }
