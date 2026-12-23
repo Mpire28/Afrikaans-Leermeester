@@ -78,7 +78,18 @@ function renderQuestion(){
     <div class="question-progress"><span>Vraag ${questionIndex+1} van ${currentLesson.questions.length}</span><div><i style="width:${(questionIndex/currentLesson.questions.length)*100}%"></i></div></div>
     <div class="question-card"><span class="question-label">DINK EN KIES</span><h4>${q.prompt}</h4><div class="question-options">${q.options.map((option,index)=>`<button type="button" class="question-option" data-option="${index}"><span>${String.fromCharCode(65+index)}</span>${option}</button>`).join('')}</div><p class="question-feedback" id="questionFeedback" role="status">Kies die beste antwoord.</p><div class="question-actions"><button type="button" class="next-btn" id="checkAnswer" disabled>Kontroleer antwoord</button></div></div>
     <p class="completed-note">${completed?'Jy het hierdie les reeds voltooi. Jy kan dit weer oefen.':''}</p>`;
-  document.getElementById('listenPrompt').addEventListener('click',()=>speak(q.prompt));
+  document.getElementById('listenPrompt').addEventListener('click',async()=>{
+    await speak(q.prompt);
+    // When learners are asked to identify the target letter, play its name
+    // and phonics sound as well as the spoken question.
+    if(currentLesson.id.startsWith('letter-') && q.prompt.toLowerCase().includes('watter letter')){
+      const letter=window.AFRIKAANS_LETTER_SEQUENCE.find(item=>currentLesson.id==='letter-'+item.letter);
+      if(letter){
+        await speak(letter.letter.toUpperCase());
+        await speak(letter.sound);
+      }
+    }
+  });
   const letterButton=document.getElementById("listenLetter");
   if(letterButton){
     const letter=window.AFRIKAANS_LETTER_SEQUENCE.find(item=>currentLesson.id==="letter-"+item.letter);
