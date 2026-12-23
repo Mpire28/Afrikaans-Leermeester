@@ -133,7 +133,6 @@ const PROGRESSIVE_READING_LESSONS = [
   }
 ];
 PROGRESSIVE_READING_LESSONS.push(
-  ,
   {
     id:"dubbelklanke-aa-ee",grade:"Graad 2",group:"Afrikaanse klankpatrone",stage:"Dubbelvokale",
     title:"Lees met aa en ee",symbol:"🔤",
