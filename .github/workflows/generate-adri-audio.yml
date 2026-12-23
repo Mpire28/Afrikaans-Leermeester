@@ -1,5 +1,11 @@
 name: Generate Adri Afrikaans voice
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/generate-adri-audio.mjs'
+      - 'lessons.js'
+      - '.github/workflows/generate-adri-audio.yml'
   workflow_dispatch:
 permissions:
   contents: write
