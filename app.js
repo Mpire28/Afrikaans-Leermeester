@@ -54,7 +54,11 @@ async function speak(text){
     if(!audioPath)throw new Error('Hierdie opname is nog nie beskikbaar nie.');
     if(adriAudio){adriAudio.pause();adriAudio.currentTime=0;}
     adriAudio=new Audio('./audio/adri/'+audioPath);
-    await adriAudio.play();
+    await new Promise((resolve,reject)=>{
+      adriAudio.addEventListener('ended',resolve,{once:true});
+      adriAudio.addEventListener('error',()=>reject(new Error('Die klankopname kon nie speel nie.')),{once:true});
+      adriAudio.play().catch(reject);
+    });
   }catch(error){
     if(feedback)feedback.textContent='Adri se Afrikaanse stem word nog opgestel. Probeer weer sodra die stemopnames gepubliseer is.';
     console.warn('Adri voice:',error);
@@ -80,12 +84,12 @@ function renderQuestion(){
     <p class="completed-note">${completed?'Jy het hierdie les reeds voltooi. Jy kan dit weer oefen.':''}</p>`;
   document.getElementById('listenPrompt').addEventListener('click',async()=>{
     await speak(q.prompt);
-    // When learners are asked to identify the target letter, play its name
-    // and phonics sound as well as the spoken question.
+    // In a letter lesson, explicitly read the quoted target letter aloud,
+    // followed by its phonics sound. The manifest stores single letters lowercase.
     if(currentLesson.id.startsWith('letter-') && q.prompt.toLowerCase().includes('watter letter')){
       const letter=window.AFRIKAANS_LETTER_SEQUENCE.find(item=>currentLesson.id==='letter-'+item.letter);
       if(letter){
-        await speak(letter.letter.toUpperCase());
+        await speak(letter.letter);
         await speak(letter.sound);
       }
     }
