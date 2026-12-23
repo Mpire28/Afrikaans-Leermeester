@@ -33,6 +33,7 @@ const add = (value, ssmlBody = null) => {
 };
 for (const letter of letters) {
   add(letter.letter);
+  add(letter.nameAudio);
   add(letter.sound);
   add(letter.note);
   for (const word of letter.words || []) add(word);
@@ -41,14 +42,14 @@ for (const letter of letters) {
   const words = letter.words || [];
   // Keep the alphabet name distinct from the phonics sound. Ask Azure to
   // pronounce the capital as a letter name, then pause before the sound.
-  const phrase = "Die letter is " + capital + ". Die klank is " + letter.sound +
+  const phrase = "Die letter se naam is " + letter.nameAudio + ". Die klank is " + letter.sound +
     ". Voorbeeldwoorde: " + words.join(", ") + ".";
-  const safeLetter = escapeXml(capital);
+  const safeName = escapeXml(letter.nameAudio);
   const safeSound = escapeXml(letter.sound);
   const safeWords = escapeXml(words.join(", "));
   add(phrase,
-    "Die letter is <say-as interpret-as=\"characters\">" + safeLetter +
-    "</say-as>.<break time=\"650ms\"/>Die klank is " + safeSound +
+    "Die letter se naam is " + safeName +
+    ".<break time=\"650ms\"/>Die klank is " + safeSound +
     ".<break time=\"450ms\"/>Voorbeeldwoorde: " + safeWords + ".");
 }
 for (const lesson of lessons) {
