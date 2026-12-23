@@ -13,7 +13,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET')return;
   const url=new URL(event.request.url);
-  const isAppFile=url.origin===self.location.origin&&(/\\.(html|css|js|webmanifest|svg)$/.test(url.pathname)||event.request.mode==='navigate');
+  const isAppFile=url.origin===self.location.origin&&(/\\.(html|css|js|webmanifest|svg|json|mp3)$/.test(url.pathname)||event.request.mode==='navigate');
   if(!isAppFile)return;
   event.respondWith((async()=>{
     try{
