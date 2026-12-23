@@ -9,12 +9,17 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: adri-audio-generation
+  cancel-in-progress: false
 jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
@@ -29,5 +34,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add audio/adri
-          git diff --cached --quiet || git commit -m "Add natural Afrikaans recordings by Adri"
-          git push
+          if git diff --cached --quiet; then
+            echo "No new Adri recordings to publish."
+            exit 0
+          fi
+          git commit -m "Add natural Afrikaans recordings by Adri"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
