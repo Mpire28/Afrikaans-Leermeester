@@ -16,7 +16,7 @@ if (!lessons.length || !letters.length) throw new Error("Could not read Afrikaan
 const escapeXml = s => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
 
 const phrases = new Map();
-const exampleWordRate = "-22%";
+const exampleWordRate = "-14.2%";
 const add = (value, ssmlBody = null) => {
   if (typeof value === "string" && value.trim() && !phrases.has(value.trim())) {
     const phrase = value.trim();
