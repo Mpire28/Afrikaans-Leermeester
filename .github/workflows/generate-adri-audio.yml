@@ -24,6 +24,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Synchronize with latest main
+        run: |
+          git fetch origin main
+          git rebase origin/main
       - name: Generate Afrikaans recordings with Adri
         env:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
@@ -39,6 +43,17 @@ jobs:
             exit 0
           fi
           git commit -m "Add natural Afrikaans recordings by Adri"
-          git fetch origin main
-          git rebase origin/main
-          git push origin HEAD:main
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            if git rebase origin/main; then
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+            else
+              git rebase --abort || true
+            fi
+            echo "Push attempt ${attempt} was rejected; retrying..."
+            sleep $((attempt * 5))
+          done
+          echo "Could not publish Adri recordings after 5 attempts."
+          exit 1
