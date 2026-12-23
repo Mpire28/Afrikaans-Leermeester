@@ -13,6 +13,8 @@ const lessons = context.window.__ADRI_DATA__?.lessons || [];
 const letters = context.window.__ADRI_DATA__?.letters || [];
 if (!lessons.length || !letters.length) throw new Error("Could not read Afrikaans lessons or alphabet data; refusing to publish an empty voice manifest.");
 
+const escapeXml = s => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
+
 const phrases = new Map();
 const add = (value, ssmlBody = null) => {
   if (typeof value === "string" && value.trim() && !phrases.has(value.trim())) {
@@ -55,7 +57,6 @@ const outputDir = "audio/adri";
 fs.mkdirSync(outputDir, { recursive: true });
 const manifest = {};
 const endpoint = "https://" + region + ".tts.speech.microsoft.com/cognitiveservices/v1";
-const escapeXml = s => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
 let count = 0;
 for (const [phrase, customBody] of phrases) {
   const filename = crypto.createHash("sha256").update(phrase, "utf8").digest("hex") + ".mp3";
