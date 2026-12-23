@@ -42,6 +42,24 @@ function renderLibrary(){
 }
 let adriManifestPromise=null;
 let adriAudio=null;
+function getAdriVoice(){
+  if(!('speechSynthesis' in window))return null;
+  const voices=window.speechSynthesis.getVoices();
+  return voices.find(voice=>/adri/i.test(voice.name))
+    || voices.find(voice=>/^af([-_]ZA)?$/i.test(voice.lang))
+    || voices.find(voice=>/^af/i.test(voice.lang))
+    || null;
+}
+function speakWithBrowser(text){
+  if(!('speechSynthesis' in window))throw new Error('Hierdie blaaier ondersteun nie spraak nie.');
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang='af-ZA';
+  utterance.rate=0.88;
+  const voice=getAdriVoice();
+  if(voice)utterance.voice=voice;
+  window.speechSynthesis.speak(utterance);
+}
 async function speak(text){
   const feedback=document.getElementById('questionFeedback');
   try{
@@ -50,14 +68,18 @@ async function speak(text){
       return response.json();
     });
     const manifest=await adriManifestPromise;
-    const audioPath=manifest[text];
+    const audioPath=manifest[text]||manifest[text.trim()];
     if(!audioPath)throw new Error('Hierdie opname is nog nie beskikbaar nie.');
     if(adriAudio){adriAudio.pause();adriAudio.currentTime=0;}
     adriAudio=new Audio('./audio/adri/'+audioPath);
     await adriAudio.play();
   }catch(error){
-    if(feedback)feedback.textContent='Adri se Afrikaanse stem word nog opgestel. Probeer weer sodra die stemopnames gepubliseer is.';
-    console.warn('Adri voice:',error);
+    try{
+      speakWithBrowser(text);
+    }catch(fallbackError){
+      if(feedback)feedback.textContent='Adri se Afrikaanse stem word nog opgestel. Probeer weer sodra die stemopname gepubliseer is.';
+      console.warn('Adri voice:',error,fallbackError);
+    }
   }
 }
 function openLesson(id){
