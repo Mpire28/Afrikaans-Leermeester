@@ -30,7 +30,8 @@ function renderLibrary(){
   let lastGroup='';
   library.innerHTML=lessons.map((lesson,index)=>{
     const done=progress.completed.includes(lesson.id);
-    const locked=!done && nextIndex!==-1 && index>nextIndex;
+    const isAlphabetLetter=lesson.id.startsWith('letter-');
+    const locked=!isAlphabetLetter && !done && nextIndex!==-1 && index>nextIndex;
     const heading=lesson.group!==lastGroup?'<h3 class="lesson-group-heading">'+lesson.group+'</h3>':'';
     lastGroup=lesson.group;
     const status=done?'Les voltooi ✓':locked?'Voltooi die vorige les eers':lesson.questions.length+' oefenvrae';
