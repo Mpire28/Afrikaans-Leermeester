@@ -52,19 +52,10 @@
     </section>
     <section class="lesson-section" id="lesse">
       <div class="lesson-wrap">
-        <div class="section-heading"><div><p class="eyebrow">JOU EERSTE LES</p><h2>Ontmoet die klank <span class="sound-highlight">m</span></h2></div><span class="lesson-tag">LES 1 · LETTERKLANKE</span></div>
-        <div class="lesson-card">
-          <div class="sound-panel"><span class="sound-label">SÊ DIE KLANK</span><div class="big-letter" id="bigLetter">m</div><button class="sound-button" id="soundButton" aria-label="Luister na die klank m">▶ Luister na die klank</button><p class="sound-note">Maak jou lippe toe en neurie: mmmmm.</p></div>
-          <div class="practice-panel">
-            <h3>Waar hoor jy die <span class="inline-sound">m</span>-klank?</h3><p>Kies die prent/woord wat met die <strong>m</strong>-klank begin.</p>
-            <div class="answer-list" id="answerList">
-              <button class="answer" data-answer="wrong"><span class="emoji">🐟</span><span>vis</span></button>
-              <button class="answer" data-answer="correct"><span class="emoji">🌙</span><span>maan</span></button>
-              <button class="answer" data-answer="wrong"><span class="emoji">☀️</span><span>son</span></button>
-            </div>
-            <p class="feedback" id="feedback" role="status" aria-live="polite">Kies jou antwoord om te begin.</p>
-            <button class="next-btn" id="nextButton" disabled>Voltooi les</button>
-          </div>
+        <div class="section-heading"><div><p class="eyebrow">INTERAKTIEWE OEFENINGE</p><h2>Die leskamer</h2></div><p class="muted">Kies ’n les. Luister, dink en antwoord. Jy kan elke les weer oefen.</p></div>
+        <div class="lesson-library" id="lessonLibrary" aria-label="Lesbiblioteek"></div>
+        <div class="lesson-workspace" id="lessonWorkspace" aria-live="polite">
+          <div class="lesson-empty"><span>📖</span><h3>Kies jou eerste les</h3><p>Jou oefening sal hier verskyn.</p></div>
         </div>
       </div>
     </section>
@@ -75,6 +66,7 @@
   </main>
   <footer><a class="brand footer-brand" href="#"><span class="brand-mark">A</span><span><strong>Afrikaanse</strong><small>LEERMEESTER</small></span></a><p>Lees met begrip. Leer met selfvertroue.</p><small>© 2026 Afrikaanse Leermeester</small></footer>
   <script src="curriculum.js"></script>
+  <script src="lessons.js"></script>
   <script src="app.js"></script>
   <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script>
 </body>
