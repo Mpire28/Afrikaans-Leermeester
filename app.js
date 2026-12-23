@@ -1,39 +1,112 @@
 const STORAGE_KEY='afrikaans-leermeester-progress-v1';
 const readProgress=()=>{try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{completed:[]}}catch{return{completed:[]}}};
 let progress=readProgress();
-const feedback=document.getElementById('feedback');
-const nextButton=document.getElementById('nextButton');
-const answers=[...document.querySelectorAll('.answer')];
-let answered=false;
-answers.forEach(button=>button.addEventListener('click',()=>{
- if(answered)return;
- answered=true;
- const correct=button.dataset.answer==='correct';
- button.classList.add(correct?'correct':'incorrect');
- if(!correct){feedback.textContent='Probeer weer. Luister na die begin-klank: mmmm-maan.';answered=false;button.disabled=true;return;}
- feedback.textContent='Mooi so! “Maan” begin met die m-klank. 🌟';
- answers.forEach(item=>{item.disabled=true;});
- nextButton.disabled=false;
-}));
-nextButton.addEventListener('click',()=>{
- if(!progress.completed.includes('letter-m'))progress.completed.push('letter-m');
- localStorage.setItem(STORAGE_KEY,JSON.stringify(progress));
- feedback.textContent='Les voltooi! Jy het die m-klank bemeester.';
- nextButton.textContent='Les voltooi ✓';
- updateProgress();
-});
-function updateProgress(){
- const percent=progress.completed.includes('letter-m')?Math.round(100/6):0;
- document.getElementById('progressText').textContent=percent+'% voltooi';
- document.getElementById('progressBar').style.width=percent+'%';
- document.getElementById('progressMessage').textContent=percent?'Jou eerste les is voltooi. Hou so aan!':'Voltooi jou eerste les om jou reis te begin.';
+if(!Array.isArray(progress.completed))progress.completed=[];
+let currentLesson=null;
+let questionIndex=0;
+let selectedAnswer=false;
+
+const library=document.getElementById('lessonLibrary');
+const workspace=document.getElementById('lessonWorkspace');
+function saveProgress(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(progress));}catch(error){console.warn('Vordering kon nie gestoor word nie.',error);}
+  updateProgress();
 }
-document.getElementById('soundButton').addEventListener('click',()=>{
- if(!('speechSynthesis'in window)){feedback.textContent='Klankvoorlesing word nie op hierdie toestel ondersteun nie.';return;}
- speechSynthesis.cancel();
- const utterance=new SpeechSynthesisUtterance('mmmm');
- utterance.lang='af-ZA';utterance.rate=.65;speechSynthesis.speak(utterance);
-});
+function updateProgress(){
+  const lessons=window.AFRIKAANS_LESSONS||[];
+  const completed=lessons.filter(lesson=>progress.completed.includes(lesson.id)).length;
+  const percent=lessons.length?Math.round(completed/lessons.length*100):0;
+  const text=document.getElementById('progressText');
+  const bar=document.getElementById('progressBar');
+  const message=document.getElementById('progressMessage');
+  if(text)text.textContent=percent+'% voltooi';
+  if(bar)bar.style.width=percent+'%';
+  if(message)message.textContent=completed?completed+' van '+lessons.length+' lesse voltooi. Hou aan oefen!':'Voltooi ’n les om jou leesreis te begin.';
+}
+function renderLibrary(){
+  if(!library)return;
+  library.innerHTML=window.AFRIKAANS_LESSONS.map((lesson,index)=>{
+    const done=progress.completed.includes(lesson.id);
+    return `<button class="lesson-tile ${done?'done':''}" type="button" data-lesson="${lesson.id}">
+      <span class="tile-symbol">${lesson.symbol}</span><span class="tile-copy"><small>${lesson.grade} · ${lesson.stage}</small><strong>${lesson.title}</strong><em>${done?'Les voltooi ✓':'3 kort vrae'}</em></span><span class="tile-arrow">→</span>
+    </button>`;
+  }).join('');
+}
+function speak(text,rate=.78){
+  if(!('speechSynthesis'in window))return;
+  speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang='af-ZA';utterance.rate=rate;speechSynthesis.speak(utterance);
+}
+function openLesson(id){
+  currentLesson=window.AFRIKAANS_LESSONS.find(item=>item.id===id);
+  if(!currentLesson)return;
+  questionIndex=0;
+  selectedAnswer=false;
+  renderLibrary();
+  renderQuestion();
+  workspace.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function renderQuestion(){
+  const q=currentLesson.questions[questionIndex];
+  const completed=progress.completed.includes(currentLesson.id);
+  workspace.innerHTML=`
+    <div class="workspace-head"><div><p class="eyebrow">${currentLesson.grade} · ${currentLesson.stage}</p><h3>${currentLesson.title}</h3><p>${currentLesson.intro}</p></div><button type="button" class="listen-word" id="listenPrompt">🔊 Luister</button></div>
+    <div class="question-progress"><span>Vraag ${questionIndex+1} van ${currentLesson.questions.length}</span><div><i style="width:${(questionIndex/currentLesson.questions.length)*100}%"></i></div></div>
+    <div class="question-card"><span class="question-label">DINK EN KIES</span><h4>${q.prompt}</h4><div class="question-options">${q.options.map((option,index)=>`<button type="button" class="question-option" data-option="${index}"><span>${String.fromCharCode(65+index)}</span>${option}</button>`).join('')}</div><p class="question-feedback" id="questionFeedback" role="status">Kies die beste antwoord.</p><div class="question-actions"><button type="button" class="next-btn" id="checkAnswer" disabled>Kontroleer antwoord</button></div></div>
+    <p class="completed-note">${completed?'Jy het hierdie les reeds voltooi. Jy kan dit weer oefen.':''}</p>`;
+  document.getElementById('listenPrompt').addEventListener('click',()=>speak(q.prompt));
+  let choice=null;
+  const options=[...workspace.querySelectorAll('.question-option')];
+  options.forEach(button=>button.addEventListener('click',()=>{
+    if(selectedAnswer)return;
+    choice=Number(button.dataset.option);
+    options.forEach(item=>item.classList.toggle('chosen',item===button));
+    document.getElementById('checkAnswer').disabled=false;
+  }));
+  document.getElementById('checkAnswer').addEventListener('click',()=>{
+    if(choice===null||selectedAnswer)return;
+    const correct=q.options[choice]===q.answer;
+    const feedback=document.getElementById('questionFeedback');
+    if(correct){
+      selectedAnswer=true;
+      options[choice].classList.add('right');
+      options.forEach(item=>item.disabled=true);
+      feedback.textContent='Goed gedoen! '+q.explain;
+      feedback.classList.add('positive');
+      const action=document.getElementById('checkAnswer');
+      action.textContent=questionIndex===currentLesson.questions.length-1?'Voltooi les':'Volgende vraag';
+      action.disabled=false;
+      action.onclick=()=>{
+        if(questionIndex<currentLesson.questions.length-1){questionIndex++;renderQuestion();}
+        else finishLesson();
+      };
+    }else{
+      options[choice].classList.add('wrong');
+      feedback.textContent='Nie heeltemal nie. Probeer weer. Wenk: '+q.explain;
+      options[choice].disabled=true;
+      choice=null;
+    }
+  });
+}
+function finishLesson(){
+  if(!progress.completed.includes(currentLesson.id))progress.completed.push(currentLesson.id);
+  saveProgress();
+  renderLibrary();
+  const next=window.AFRIKAANS_LESSONS.find(lesson=>!progress.completed.includes(lesson.id));
+  workspace.innerHTML=`<div class="lesson-finished"><span>🌟</span><p class="eyebrow">BAIE GOED!</p><h3>${currentLesson.title} voltooi</h3><p>Jy het al die vrae in hierdie les reg beantwoord. Gereelde oefening help jou leesvaardigheid groei.</p>${next?`<button type="button" class="next-btn" id="nextLesson">Volgende les: ${next.title} →</button>`:'<p class="all-done">Jy het al die beskikbare oefenlesse voltooi. Puik werk!</p>'}</div>`;
+  const button=document.getElementById('nextLesson');
+  if(button)button.addEventListener('click',()=>openLesson(next.id));
+}
+if(library){
+  library.addEventListener('click',event=>{
+    const button=event.target.closest('[data-lesson]');
+    if(button)openLesson(button.dataset.lesson);
+  });
+  renderLibrary();
+  const first=window.AFRIKAANS_LESSONS.find(lesson=>!progress.completed.includes(lesson.id))||window.AFRIKAANS_LESSONS[0];
+  if(first)openLesson(first.id);
+}
 const toggle=document.getElementById('menuToggle'),nav=document.getElementById('mainNav');
-toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));});
+if(toggle&&nav)toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));});
 updateProgress();
