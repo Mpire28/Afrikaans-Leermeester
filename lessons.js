@@ -18,7 +18,7 @@ const VOWEL_PATTERN_DATA = [
   ["aai","aai-tweeklank","draai","baai","haai","druif","boek","huis"],
   ["ooi","ooi-tweeklank","mooi","rooi","gooi","maan","been","boom"],
   ["oei","oei-tweeklank","groei","bloei","boei","braai","bruin","broek"],
-  ["ui","ui in woorde","bruin","kruis","ruit","bruin","boek","roos"]
+  ["eeu","eeu-klank","leeu","sneeu","eeu","maan","been","boom"]
 ];
 const VOWEL_PATTERN_LESSONS = VOWEL_PATTERN_DATA.map(([pattern,label,w1,w2,w3,d1,d2,d3],i)=>({
   id:"vokaalpatroon-"+i, grade:"Graad 1–3", group:"Vokaalpatrone", stage:"Dubbelvokale en tweeklanke",
