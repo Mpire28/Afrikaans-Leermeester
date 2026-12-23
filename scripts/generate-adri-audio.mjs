@@ -18,7 +18,17 @@ const escapeXml = s => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replac
 const phrases = new Map();
 const add = (value, ssmlBody = null) => {
   if (typeof value === "string" && value.trim() && !phrases.has(value.trim())) {
-    phrases.set(value.trim(), ssmlBody);
+    const phrase = value.trim();
+    let body = ssmlBody;
+    if (!body && /^[A-Za-z]$/u.test(phrase)) {
+      body = "<say-as interpret-as=\"characters\">" + escapeXml(phrase) +
+        "</say-as><break time=\"500ms\"/>";
+    } else if (!body && /^[A-Za-z](?: [A-Za-z])+$/u.test(phrase)) {
+      body = phrase.split(" ").map(letter =>
+        "<say-as interpret-as=\"characters\">" + escapeXml(letter) + "</say-as>"
+      ).join("<break time=\"500ms\"/>");
+    }
+    phrases.set(phrase, body);
   }
 };
 for (const letter of letters) {
@@ -59,7 +69,8 @@ const manifest = {};
 const endpoint = "https://" + region + ".tts.speech.microsoft.com/cognitiveservices/v1";
 let count = 0;
 for (const [phrase, customBody] of phrases) {
-  const filename = crypto.createHash("sha256").update(phrase, "utf8").digest("hex") + ".mp3";
+  const cacheKey = customBody ? phrase + "\n" + customBody : phrase;
+  const filename = crypto.createHash("sha256").update(cacheKey, "utf8").digest("hex") + ".mp3";
   const target = path.join(outputDir, filename);
   if (!fs.existsSync(target)) {
     const body = customBody || escapeXml(phrase);
