@@ -91,7 +91,7 @@ function renderQuestion(){
         const letter=window.AFRIKAANS_LETTER_SEQUENCE.find(item=>currentLesson.id==='letter-'+item.letter);
         if(letter){
           await new Promise(resolve=>setTimeout(resolve,650));
-          await speak(letter.letter);
+          await speak(letter.nameAudio);
         }
       }
     }finally{
@@ -102,7 +102,7 @@ function renderQuestion(){
   if(letterButton){
     const letter=window.AFRIKAANS_LETTER_SEQUENCE.find(item=>currentLesson.id==="letter-"+item.letter);
     if(letter){
-      const phrase="Die letter is "+letter.letter.toUpperCase()+". Die klank is "+letter.sound+". Voorbeeldwoorde: "+letter.words.join(", ")+ ".";
+      const phrase="Die letter se naam is "+letter.nameAudio+". Die klank is "+letter.sound+". Voorbeeldwoorde: "+letter.words.join(", ")+ ".";
       letterButton.addEventListener("click",()=>speak(phrase));
     }
   }
