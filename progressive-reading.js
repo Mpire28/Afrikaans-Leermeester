@@ -83,7 +83,7 @@ const PROGRESSIVE_READING_LESSONS = [
   },
   {
     id:"lettergrepe-twee", grade:"Graad 1–2", group:"Lettergrepe en woordbou", stage:"Lettergreepverdeling",
-    title:"Lees twe lettergrepige woorde", symbol:"👏",
+    title:"Lees tweelettergrepige woorde", symbol:"👏",
     intro:"Sê die woord natuurlik en klap die woorddele. Elke deel help jou om die hele woord te lees.",
     questions:[
       {prompt:"Hoeveel lettergrepe hoor jy in tafel?",options:["2","1","3"],answer:"2",explain:"Ta-fel het twee lettergrepe."},
