@@ -82,16 +82,20 @@ function renderQuestion(){
     <div class="question-progress"><span>Vraag ${questionIndex+1} van ${currentLesson.questions.length}</span><div><i style="width:${(questionIndex/currentLesson.questions.length)*100}%"></i></div></div>
     <div class="question-card"><span class="question-label">DINK EN KIES</span><h4>${q.prompt}</h4>${currentLesson.id.startsWith("letter-") && q.prompt.toLowerCase().includes("watter letter") ? '<p class="letter-read-aloud">Lees die letter tussen aanhalingstekens hardop: “'+currentLesson.id.replace('letter-','').toUpperCase()+'”.</p>' : ''}<div class="question-options">${q.options.map((option,index)=>`<button type="button" class="question-option" data-option="${index}"><span>${String.fromCharCode(65+index)}</span>${option}</button>`).join('')}</div><p class="question-feedback" id="questionFeedback" role="status">Kies die beste antwoord.</p><div class="question-actions"><button type="button" class="next-btn" id="checkAnswer" disabled>Kontroleer antwoord</button></div></div>
     <p class="completed-note">${completed?'Jy het hierdie les reeds voltooi. Jy kan dit weer oefen.':''}</p>`;
-  document.getElementById('listenPrompt').addEventListener('click',async()=>{
-    await speak(q.prompt);
-    // In a letter lesson, explicitly read the quoted target letter aloud,
-    // followed by its phonics sound. The manifest stores single letters lowercase.
-    if(currentLesson.id.startsWith('letter-') && q.prompt.toLowerCase().includes('watter letter')){
-      const letter=window.AFRIKAANS_LETTER_SEQUENCE.find(item=>currentLesson.id==='letter-'+item.letter);
-      if(letter){
-        await speak(letter.letter);
-        await speak(letter.sound);
+  const listenPromptButton=document.getElementById('listenPrompt');
+  listenPromptButton.addEventListener('click',async()=>{
+    listenPromptButton.disabled=true;
+    try{
+      await speak(q.prompt);
+      if(currentLesson.id.startsWith('letter-')){
+        const letter=window.AFRIKAANS_LETTER_SEQUENCE.find(item=>currentLesson.id==='letter-'+item.letter);
+        if(letter){
+          await new Promise(resolve=>setTimeout(resolve,650));
+          await speak(letter.letter);
+        }
       }
+    }finally{
+      listenPromptButton.disabled=false;
     }
   });
   const letterButton=document.getElementById("listenLetter");
