@@ -12,33 +12,57 @@ vm.runInNewContext(source, context);
 const lessons = context.window.__ADRI_DATA__?.lessons || [];
 const letters = context.window.__ADRI_DATA__?.letters || [];
 if (!lessons.length || !letters.length) throw new Error("Could not read Afrikaans lessons or alphabet data; refusing to publish an empty voice manifest.");
-const phrases = new Set();
-const add = value => { if (typeof value === "string" && value.trim()) phrases.add(value.trim()); };
+
+const phrases = new Map();
+const add = (value, ssmlBody = null) => {
+  if (typeof value === "string" && value.trim() && !phrases.has(value.trim())) {
+    phrases.set(value.trim(), ssmlBody);
+  }
+};
 for (const letter of letters) {
-  add(letter.letter); add(letter.sound); add(letter.note);
+  add(letter.letter);
+  add(letter.sound);
+  add(letter.note);
   for (const word of letter.words || []) add(word);
-  // A complete, child-friendly recording: alphabet name, phoneme and examples.
-  add("Die letter is " + letter.letter.toUpperCase() + ". Die klank is " + letter.sound + ". Voorbeeldwoorde: " + (letter.words || []).join(", ") + ".");
+
+  const capital = letter.letter.toUpperCase();
+  const words = letter.words || [];
+  // Keep the alphabet name distinct from the phonics sound. Ask Azure to
+  // pronounce the capital as a letter name, then pause before the sound.
+  const phrase = "Die letter is " + capital + ". Die klank is " + letter.sound +
+    ". Voorbeeldwoorde: " + words.join(", ") + ".";
+  const safeLetter = escapeXml(capital);
+  const safeSound = escapeXml(letter.sound);
+  const safeWords = escapeXml(words.join(", "));
+  add(phrase,
+    "Die letter is <say-as interpret-as=\"characters\">" + safeLetter +
+    "</say-as>.<break time=\"650ms\"/>Die klank is " + safeSound +
+    ".<break time=\"450ms\"/>Voorbeeldwoorde: " + safeWords + ".");
 }
 for (const lesson of lessons) {
-  add(lesson.title); add(lesson.intro);
+  add(lesson.title);
+  add(lesson.intro);
   for (const q of lesson.questions || []) {
-    add(q.prompt); add(q.answer); add(q.explain);
+    add(q.prompt);
+    add(q.answer);
+    add(q.explain);
     for (const option of q.options || []) add(option);
   }
 }
 if (!phrases.size) throw new Error("No Afrikaans phrases were found; refusing to publish an empty voice manifest.");
+
 const outputDir = "audio/adri";
 fs.mkdirSync(outputDir, { recursive: true });
 const manifest = {};
 const endpoint = "https://" + region + ".tts.speech.microsoft.com/cognitiveservices/v1";
-const escapeXml = s => s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&apos;");
+const escapeXml = s => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
 let count = 0;
-for (const phrase of phrases) {
+for (const [phrase, customBody] of phrases) {
   const filename = crypto.createHash("sha256").update(phrase, "utf8").digest("hex") + ".mp3";
   const target = path.join(outputDir, filename);
   if (!fs.existsSync(target)) {
-    const ssml = '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="af-ZA"><voice name="af-ZA-AdriNeural">' + escapeXml(phrase) + '</voice></speak>';
+    const body = customBody || escapeXml(phrase);
+    const ssml = '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="af-ZA"><voice name="af-ZA-AdriNeural">' + body + '</voice></speak>';
     const response = await fetch(endpoint, {
       method: "POST",
       headers: {
