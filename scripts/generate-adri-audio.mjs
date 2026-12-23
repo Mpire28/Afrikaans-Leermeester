@@ -68,10 +68,10 @@ fs.mkdirSync(outputDir, { recursive: true });
 const manifest = {};
 const endpoint = "https://" + region + ".tts.speech.microsoft.com/cognitiveservices/v1";
 
-async function synthesize(ssml, attempts = 4) {
+async function synthesize(ssml, phrase, attempts = 6) {
   for (let attempt = 1; attempt <= attempts; attempt++) {
     try {
-      return await fetch(endpoint, {
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Ocp-Apim-Subscription-Key": key,
@@ -79,12 +79,30 @@ async function synthesize(ssml, attempts = 4) {
           "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
           "User-Agent": "Afrikaanse-Leermeester"
         },
-        body: ssml
+        body: ssml,
+        signal: AbortSignal.timeout(120_000)
       });
+      if (!response.ok) {
+        const retryable = response.status === 429 || response.status >= 500;
+        if (retryable && attempt < attempts) {
+          const retryAfter = Number(response.headers.get("retry-after"));
+          const delay = Number.isFinite(retryAfter)
+            ? Math.max(retryAfter * 1000, 1000)
+            : 1000 * 2 ** (attempt - 1);
+          console.warn("Azure returned " + response.status + "; retrying " + phrase + " in " + delay + "ms.");
+          await new Promise(resolve => setTimeout(resolve, delay));
+          continue;
+        }
+        throw new Error("Azure TTS failed (" + response.status + ") for: " + phrase);
+      }
+      const audio = Buffer.from(await response.arrayBuffer());
+      if (audio.length === 0) throw new Error("Azure returned an empty recording for: " + phrase);
+      return audio;
     } catch (error) {
+      if (error instanceof Error && error.message.startsWith("Azure TTS failed")) throw error;
       if (attempt === attempts) throw error;
-      const delay = 500 * 2 ** (attempt - 1);
-      console.warn("Azure connection reset; retrying in " + delay + "ms.");
+      const delay = 1000 * 2 ** (attempt - 1);
+      console.warn("Azure connection failed for " + phrase + "; retrying in " + delay + "ms.");
       await new Promise(resolve => setTimeout(resolve, delay));
     }
   }
@@ -98,9 +116,8 @@ for (const [phrase, customBody] of phrases) {
   if (!fs.existsSync(target)) {
     const body = customBody || escapeXml(phrase);
     const ssml = '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="af-ZA"><voice name="af-ZA-AdriNeural">' + body + '</voice></speak>';
-    const response = await synthesize(ssml);
-    if (!response.ok) throw new Error("Azure TTS failed (" + response.status + ") for: " + phrase);
-    fs.writeFileSync(target, Buffer.from(await response.arrayBuffer()));
+    const audio = await synthesize(ssml, phrase);
+    fs.writeFileSync(target, audio);
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   manifest[phrase] = filename;
