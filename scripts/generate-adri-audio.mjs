@@ -67,6 +67,7 @@ const outputDir = "audio/adri";
 fs.mkdirSync(outputDir, { recursive: true });
 const manifest = {};
 const endpoint = "https://" + region + ".tts.speech.microsoft.com/cognitiveservices/v1";
+const speechRate = "-20%";
 
 async function synthesize(ssml, phrase, attempts = 6) {
   for (let attempt = 1; attempt <= attempts; attempt++) {
@@ -110,12 +111,12 @@ async function synthesize(ssml, phrase, attempts = 6) {
 
 let count = 0;
 for (const [phrase, customBody] of phrases) {
-  const cacheKey = customBody ? phrase + "\n" + customBody : phrase;
+  const cacheKey = [phrase, customBody || "", speechRate].join("\n");
   const filename = crypto.createHash("sha256").update(cacheKey, "utf8").digest("hex") + ".mp3";
   const target = path.join(outputDir, filename);
   if (!fs.existsSync(target)) {
     const body = customBody || escapeXml(phrase);
-    const ssml = '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="af-ZA"><voice name="af-ZA-AdriNeural">' + body + '</voice></speak>';
+    const ssml = '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="af-ZA"><voice name="af-ZA-AdriNeural"><prosody rate="' + speechRate + '">' + body + '</prosody></voice></speak>';
     const audio = await synthesize(ssml, phrase);
     fs.writeFileSync(target, audio);
     await new Promise(resolve => setTimeout(resolve, 100));
@@ -125,4 +126,10 @@ for (const [phrase, customBody] of phrases) {
   if (count % 25 === 0) console.log("Generated or checked " + count + "/" + phrases.size + " phrases");
 }
 fs.writeFileSync(path.join(outputDir, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+const currentAudio = new Set(Object.values(manifest));
+for (const filename of fs.readdirSync(outputDir)) {
+  if (filename.endsWith(".mp3") && !currentAudio.has(filename)) {
+    fs.unlinkSync(path.join(outputDir, filename));
+  }
+}
 console.log("Adri audio ready: " + count + " Afrikaans phrases.");
