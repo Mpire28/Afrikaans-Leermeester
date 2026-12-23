@@ -25,13 +25,17 @@ function updateProgress(){
 }
 function renderLibrary(){
   if(!library)return;
+  const lessons=window.AFRIKAANS_LESSONS;
+  const nextIndex=lessons.findIndex(lesson=>!progress.completed.includes(lesson.id));
   let lastGroup='';
-  library.innerHTML=window.AFRIKAANS_LESSONS.map(lesson=>{
+  library.innerHTML=lessons.map((lesson,index)=>{
     const done=progress.completed.includes(lesson.id);
+    const locked=!done && nextIndex!==-1 && index>nextIndex;
     const heading=lesson.group!==lastGroup?'<h3 class="lesson-group-heading">'+lesson.group+'</h3>':'';
     lastGroup=lesson.group;
-    return heading+`<button class="lesson-tile ${done?'done':''}" type="button" data-lesson="${lesson.id}">
-      <span class="tile-symbol">${lesson.symbol}</span><span class="tile-copy"><small>${lesson.grade} · ${lesson.stage}</small><strong>${lesson.title}</strong><em>${done?'Les voltooi ✓':lesson.questions.length+' oefenvrae'}</em></span><span class="tile-arrow">→</span>
+    const status=done?'Les voltooi ✓':locked?'Voltooi die vorige les eers':lesson.questions.length+' oefenvrae';
+    return heading+`<button class="lesson-tile ${done?'done':''} ${locked?'locked':''}" type="button" data-lesson="${lesson.id}" ${locked?'disabled':''}>
+      <span class="tile-symbol">${locked?'🔒':lesson.symbol}</span><span class="tile-copy"><small>${lesson.grade} · ${lesson.stage}</small><strong>${lesson.title}</strong><em>${status}</em></span><span class="tile-arrow">${done?'✓':locked?'·':'→'}</span>
     </button>`;
   }).join('');
 }
