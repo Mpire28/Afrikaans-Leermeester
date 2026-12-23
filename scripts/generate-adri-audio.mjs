@@ -16,6 +16,7 @@ if (!lessons.length || !letters.length) throw new Error("Could not read Afrikaan
 const escapeXml = s => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
 
 const phrases = new Map();
+const exampleWordRate = "-22%";
 const add = (value, ssmlBody = null) => {
   if (typeof value === "string" && value.trim() && !phrases.has(value.trim())) {
     const phrase = value.trim();
@@ -46,7 +47,7 @@ for (const letter of letters) {
   const safeName = escapeXml(letter.nameAudio);
   const safeSound = escapeXml(letter.sound);
   const safeExampleWords = words
-    .map(word => '<prosody rate="-35%">' + escapeXml(word) + '</prosody><break time="850ms"/>')
+    .map(word => '<prosody rate="' + exampleWordRate + '">' + escapeXml(word) + '</prosody><break time="850ms"/>')
     .join("");
   add(phrase,
     "Die letter se naam is " + safeName +
