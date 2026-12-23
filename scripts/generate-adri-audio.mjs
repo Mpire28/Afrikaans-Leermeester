@@ -38,7 +38,6 @@ for (const letter of letters) {
   add(letter.note);
   for (const word of letter.words || []) add(word);
 
-  const capital = letter.letter.toUpperCase();
   const words = letter.words || [];
   // Keep the alphabet name distinct from the phonics sound. Ask Azure to
   // pronounce the capital as a letter name, then pause before the sound.
@@ -46,11 +45,14 @@ for (const letter of letters) {
     ". Voorbeeldwoorde: " + words.join(", ") + ".";
   const safeName = escapeXml(letter.nameAudio);
   const safeSound = escapeXml(letter.sound);
-  const safeWords = escapeXml(words.join(", "));
+  const safeExampleWords = words
+    .map(word => '<prosody rate="-35%">' + escapeXml(word) + '</prosody><break time="850ms"/>')
+    .join("");
   add(phrase,
     "Die letter se naam is " + safeName +
-    ".<break time=\"650ms\"/>Die klank is " + safeSound +
-    ".<break time=\"450ms\"/>Voorbeeldwoorde: " + safeWords + ".");
+    ".<break time=\"800ms\"/>Die klank is <prosody rate=\"-35%\">" + safeSound +
+    "</prosody><break time=\"900ms\"/>Luister na die voorbeeldwoorde: " +
+    "<break time=\"500ms\"/>" + safeExampleWords);
 }
 for (const lesson of lessons) {
   add(lesson.title);
@@ -68,7 +70,7 @@ const outputDir = "audio/adri";
 fs.mkdirSync(outputDir, { recursive: true });
 const manifest = {};
 const endpoint = "https://" + region + ".tts.speech.microsoft.com/cognitiveservices/v1";
-const speechRate = "-20%";
+const speechRate = "-30%";
 
 async function synthesize(ssml, phrase, attempts = 6) {
   for (let attempt = 1; attempt <= attempts; attempt++) {
