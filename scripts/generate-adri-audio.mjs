@@ -1,0 +1,56 @@
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import crypto from "node:crypto";
+
+const key = process.env.AZURE_SPEECH_KEY;
+const region = process.env.AZURE_SPEECH_REGION;
+if (!key || !region) throw new Error("Set AZURE_SPEECH_KEY and AZURE_SPEECH_REGION.");
+const context = { window: {} };
+vm.runInNewContext(fs.readFileSync("lessons.js", "utf8"), context);
+const lessons = context.window.AFRIKAANS_LESSONS || [];
+const letters = context.window.AFRIKAANS_LETTER_SEQUENCE || [];
+const phrases = new Set();
+const add = value => { if (typeof value === "string" && value.trim()) phrases.add(value.trim()); };
+for (const letter of letters) {
+  add(letter.letter); add(letter.sound); add(letter.note);
+  for (const word of letter.words || []) add(word);
+}
+for (const lesson of lessons) {
+  add(lesson.title); add(lesson.intro);
+  for (const q of lesson.questions || []) {
+    add(q.prompt); add(q.answer); add(q.explain);
+    for (const option of q.options || []) add(option);
+  }
+}
+const outputDir = "audio/adri";
+fs.mkdirSync(outputDir, { recursive: true });
+const manifest = {};
+const endpoint = "https://" + region + ".tts.speech.microsoft.com/cognitiveservices/v1";
+const escapeXml = s => s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&apos;");
+let count = 0;
+for (const phrase of phrases) {
+  const filename = crypto.createHash("sha256").update(phrase, "utf8").digest("hex") + ".mp3";
+  const target = path.join(outputDir, filename);
+  if (!fs.existsSync(target)) {
+    const ssml = '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="af-ZA"><voice name="af-ZA-AdriNeural">' + escapeXml(phrase) + '</voice></speak>';
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Ocp-Apim-Subscription-Key": key,
+        "Content-Type": "application/ssml+xml",
+        "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
+        "User-Agent": "Afrikaanse-Leermeester"
+      },
+      body: ssml
+    });
+    if (!response.ok) throw new Error("Azure TTS failed (" + response.status + ") for: " + phrase);
+    fs.writeFileSync(target, Buffer.from(await response.arrayBuffer()));
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  manifest[phrase] = filename;
+  count++;
+  if (count % 25 === 0) console.log("Generated or checked " + count + "/" + phrases.size + " phrases");
+}
+fs.writeFileSync(path.join(outputDir, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+console.log("Adri audio ready: " + count + " Afrikaans phrases.");
