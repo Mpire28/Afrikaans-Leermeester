@@ -40,11 +40,25 @@ function renderLibrary(){
     </button>`;
   }).join('');
 }
-function speak(text,rate=.78){
-  if(!('speechSynthesis'in window))return;
-  speechSynthesis.cancel();
-  const utterance=new SpeechSynthesisUtterance(text);
-  utterance.lang='af-ZA';utterance.rate=rate;speechSynthesis.speak(utterance);
+let adriManifestPromise=null;
+let adriAudio=null;
+async function speak(text){
+  const feedback=document.getElementById('questionFeedback');
+  try{
+    if(!adriManifestPromise)adriManifestPromise=fetch('./audio/adri/manifest.json',{cache:'no-store'}).then(response=>{
+      if(!response.ok)throw new Error('Adri se stem is nog nie gepubliseer nie.');
+      return response.json();
+    });
+    const manifest=await adriManifestPromise;
+    const audioPath=manifest[text];
+    if(!audioPath)throw new Error('Hierdie opname is nog nie beskikbaar nie.');
+    if(adriAudio){adriAudio.pause();adriAudio.currentTime=0;}
+    adriAudio=new Audio('./audio/adri/'+audioPath);
+    await adriAudio.play();
+  }catch(error){
+    if(feedback)feedback.textContent='Adri se Afrikaanse stem word nog opgestel. Probeer weer sodra die stemopnames gepubliseer is.';
+    console.warn('Adri voice:',error);
+  }
 }
 function openLesson(id){
   currentLesson=window.AFRIKAANS_LESSONS.find(item=>item.id===id);
