@@ -7,9 +7,11 @@ const key = process.env.AZURE_SPEECH_KEY;
 const region = process.env.AZURE_SPEECH_REGION;
 if (!key || !region) throw new Error("Set AZURE_SPEECH_KEY and AZURE_SPEECH_REGION.");
 const context = { window: {} };
-vm.runInNewContext(fs.readFileSync("lessons.js", "utf8"), context);
-const lessons = context.window.AFRIKAANS_LESSONS || [];
-const letters = context.window.AFRIKAANS_LETTER_SEQUENCE || [];
+const source = fs.readFileSync("lessons.js", "utf8") + "\nwindow.__ADRI_DATA__ = { lessons: window.AFRIKAANS_LESSONS, letters: window.AFRIKAANS_LETTER_SEQUENCE };";
+vm.runInNewContext(source, context);
+const lessons = context.window.__ADRI_DATA__?.lessons || [];
+const letters = context.window.__ADRI_DATA__?.letters || [];
+if (!lessons.length || !letters.length) throw new Error("Could not read Afrikaans lessons or alphabet data; refusing to publish an empty voice manifest.");
 const phrases = new Set();
 const add = value => { if (typeof value === "string" && value.trim()) phrases.add(value.trim()); };
 for (const letter of letters) {
@@ -23,6 +25,7 @@ for (const lesson of lessons) {
     for (const option of q.options || []) add(option);
   }
 }
+if (!phrases.size) throw new Error("No Afrikaans phrases were found; refusing to publish an empty voice manifest.");
 const outputDir = "audio/adri";
 fs.mkdirSync(outputDir, { recursive: true });
 const manifest = {};
