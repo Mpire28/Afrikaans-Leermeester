@@ -73,11 +73,20 @@ function renderQuestion(){
   const q=currentLesson.questions[questionIndex];
   const completed=progress.completed.includes(currentLesson.id);
   workspace.innerHTML=`
-    <div class="workspace-head"><div><p class="eyebrow">${currentLesson.grade} · ${currentLesson.stage}</p><h3>${currentLesson.title}</h3><p>${currentLesson.intro}</p></div><button type="button" class="listen-word" id="listenPrompt">🔊 Luister</button></div>
+    <div class="workspace-head"><div><p class="eyebrow">${currentLesson.grade} · ${currentLesson.stage}</p><h3>${currentLesson.title}</h3><p>${currentLesson.intro}</p></div><button type="button" class="listen-word" id="listenPrompt">🔊 Luister vraag</button></div>
+    ${currentLesson.id.startsWith("letter-") ? '<div class="letter-audio-card"><p>Luister eers na die letter, sy klank en die voorbeeldwoorde.</p><button type="button" class="listen-word" id="listenLetter">🔊 Luister na letter en klank</button></div>' : ""}
     <div class="question-progress"><span>Vraag ${questionIndex+1} van ${currentLesson.questions.length}</span><div><i style="width:${(questionIndex/currentLesson.questions.length)*100}%"></i></div></div>
     <div class="question-card"><span class="question-label">DINK EN KIES</span><h4>${q.prompt}</h4><div class="question-options">${q.options.map((option,index)=>`<button type="button" class="question-option" data-option="${index}"><span>${String.fromCharCode(65+index)}</span>${option}</button>`).join('')}</div><p class="question-feedback" id="questionFeedback" role="status">Kies die beste antwoord.</p><div class="question-actions"><button type="button" class="next-btn" id="checkAnswer" disabled>Kontroleer antwoord</button></div></div>
     <p class="completed-note">${completed?'Jy het hierdie les reeds voltooi. Jy kan dit weer oefen.':''}</p>`;
   document.getElementById('listenPrompt').addEventListener('click',()=>speak(q.prompt));
+  const letterButton=document.getElementById("listenLetter");
+  if(letterButton){
+    const letter=window.AFRIKAANS_LETTER_SEQUENCE.find(item=>currentLesson.id==="letter-"+item.letter);
+    if(letter){
+      const phrase="Die letter is "+letter.letter.toUpperCase()+". Die klank is "+letter.sound+". Voorbeeldwoorde: "+letter.words.join(", ")+ ".";
+      letterButton.addEventListener("click",()=>speak(phrase));
+    }
+  }
   let choice=null;
   const options=[...workspace.querySelectorAll('.question-option')];
   options.forEach(button=>button.addEventListener('click',()=>{
