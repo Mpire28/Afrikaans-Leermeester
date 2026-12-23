@@ -17,6 +17,8 @@ const add = value => { if (typeof value === "string" && value.trim()) phrases.ad
 for (const letter of letters) {
   add(letter.letter); add(letter.sound); add(letter.note);
   for (const word of letter.words || []) add(word);
+  // A complete, child-friendly recording: alphabet name, phoneme and examples.
+  add("Die letter is " + letter.letter.toUpperCase() + ". Die klank is " + letter.sound + ". Voorbeeldwoorde: " + (letter.words || []).join(", ") + ".");
 }
 for (const lesson of lessons) {
   add(lesson.title); add(lesson.intro);
